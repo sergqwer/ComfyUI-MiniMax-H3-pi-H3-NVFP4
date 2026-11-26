@@ -1,0 +1,19 @@
+ComfyUI-MiniMax-H3-pi-H3-NVFP4
+Copyright 2026 sergqwer (Maximilian228)
+
+This product includes software from third parties:
+
+- h3_fusion.py: ComfyUI-sol-attn (https://github.com/Saganaki22/ComfyUI-sol-attn), commit 930a4d6,
+  sol_kernel/h3_fusion.py, unmodified. Apache License 2.0.
+- __init__.py, _refine_gpu_pixels: adapted from SolH3DWDHead.refine of ComfyUI-piFlow
+  (https://github.com/Lakonik/ComfyUI-piFlow, Apache License 2.0, Copyright 2025 Hansheng Chen), modified to finish
+  the pixels on the GPU with the same operations in the same order.
+- patches/comfyui-v0.46.3/*.patch modify ComfyUI (https://github.com/comfyanonymous/ComfyUI) and are licensed under
+  the GNU General Public License v3.0, like ComfyUI.
+
+The installer downloads, but this repository does not contain: ComfyUI, ComfyUI-piFlow, ComfyUI-Spark-H3
+(Apache License 2.0), triton-windows, PyTorch and the model files.
+
+Models: MiniMax H3 is licensed under the MiniMax H3 Community License Agreement, Copyright © 2026 MiniMax.
+All Rights Reserved. The quantized files at https://huggingface.co/Maximilian228/MiniMax-H3-pi-H3-NVFP4-GPTQ are
+Model Derivatives of MiniMax H3 and are distributed under that license.

@@ -1,0 +1,4 @@
+# The Windows installer (install.cmd) pins every package; this file is for manual installs into an existing
+# ComfyUI v0.46.3 (Python 3.13, torch 2.13 + cu130). Triton is needed by these nodes and by Spark-H3.
+triton-windows==3.7.1.post27; sys_platform == "win32"
+triton; sys_platform == "linux"

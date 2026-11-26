@@ -1,0 +1,13 @@
+[project]
+name = "comfyui-minimax-h3-pi-h3-nvfp4"
+description = "MiniMax H3 + pi-H3 NVFP4 GPTQ video workflow for ComfyUI on RTX 50 GPUs: fused kernels, engine options, Windows installer."
+version = "1.0.0"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+
+[project.urls]
+Repository = "https://github.com/sergqwer/ComfyUI-MiniMax-H3-pi-H3-NVFP4"
+Models = "https://huggingface.co/Maximilian228/MiniMax-H3-pi-H3-NVFP4-GPTQ"
+
+[tool.comfy]
+DisplayName = "MiniMax H3 pi-H3 NVFP4"

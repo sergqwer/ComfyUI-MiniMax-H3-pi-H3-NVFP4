@@ -1,0 +1,51 @@
+diff --git a/comfy/ldm/minimax/model.py b/comfy/ldm/minimax/model.py
+index f2ab2811..d2d3553f 100644
+--- a/comfy/ldm/minimax/model.py
++++ b/comfy/ldm/minimax/model.py
+@@ -17,6 +17,7 @@ velocity back, so _forward only ever sees the stream's own latent.
+ """
+ 
+ import math
++import os
+ 
+ import torch
+ import torch.nn as nn
+@@ -208,6 +209,11 @@ class Attention(nn.Module):
+         return self.out_proj(out.squeeze(0))
+ 
+ 
++# Token-chunk size for the MLP. 0 disables chunking. Tunable at runtime because the
++# right value depends on how much VRAM is free, not on the model.
++FF_TOKEN_CHUNK = int(os.environ.get("H3_FF_TOKEN_CHUNK", "32768")) or (1 << 62)
++
++
+ class MLP(nn.Module):
+     def __init__(self, hidden, ffn, dtype=None, device=None, operations=None):
+         super().__init__()
+@@ -215,7 +221,25 @@ class MLP(nn.Module):
+         self.fc2 = operations.Linear(ffn, hidden, bias=False, dtype=dtype, device=device)
+ 
+     def forward(self, x):
+-        return comfy.ops.linear_input_act(self.fc2, self.fc1(x), "swiglu")
++        # fc1 widens every token to ffn*2 = 28672 before swiglu halves it again. At
++        # 1920x1088 x 243 frames the packed sequence is ~148k rows, so that intermediate
++        # is a single 8.5 GiB bf16 allocation - more than what is left once the 19.5 GiB
++        # checkpoint is resident, and Windows pages instead of raising OOM.
++        #
++        # An MLP is pointwise over tokens, so slicing the token dimension is exact, not
++        # an approximation the way chunked attention would be.
++        n = x.shape[0]
++        if n <= FF_TOKEN_CHUNK:
++            return comfy.ops.linear_input_act(self.fc2, self.fc1(x), "swiglu")
++        out = None
++        for i in range(0, n, FF_TOKEN_CHUNK):
++            part = comfy.ops.linear_input_act(
++                self.fc2, self.fc1(x[i:i + FF_TOKEN_CHUNK]), "swiglu")
++            if out is None:
++                out = torch.empty(n, part.shape[-1], device=part.device, dtype=part.dtype)
++            out[i:i + part.shape[0]] = part
++            del part
++        return out
+ 
+ 
+ class AdalnProj(nn.Module):
